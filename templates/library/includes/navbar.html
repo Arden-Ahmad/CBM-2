@@ -1,0 +1,41 @@
+{% load static %}
+<!-- Top Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="{% url 'katalog' %}">
+            <i class="bi bi-book"></i> E-Library
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarMain">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'katalog' %}">
+                        <i class="bi bi-grid"></i> Katalog
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'profile' %}">
+                        <i class="bi bi-person"></i> Profil
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link btn btn-sm btn-outline-light ms-2 mt-1 px-3" href="{% url 'book_upload' %}">
+                        <i class="bi bi-upload"></i> Upload
+                    </a>
+                </li>
+            </ul>
+            <form class="d-flex search-form me-3" action="{% url 'katalog' %}" method="GET">
+                <input class="form-control" type="search" name="q" placeholder="Cari buku..." 
+                       value="{{ query|default:'' }}" aria-label="Search">
+                <button class="btn btn-light" type="submit">
+                    <i class="bi bi-search"></i>
+                </button>
+            </form>
+            <a href="{% url 'logout' %}" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-box-arrow-right"></i> Keluar
+            </a>
+        </div>
+    </div>
+</nav>

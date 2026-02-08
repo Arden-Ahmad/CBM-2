@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Upload Buku - E-Library{% endblock %}
+
+{% block navbar %}
+{% include 'library/includes/navbar.html' %}
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card p-4">
+            <h4 class="fw-bold mb-4"><i class="bi bi-upload"></i> Upload Buku Baru</h4>
+
+            {% if form.errors %}
+            <div class="alert alert-danger">
+                {% for field in form %}
+                {% for error in field.errors %}
+                <p class="mb-0">{{ field.label }}: {{ error }}</p>
+                {% endfor %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                <p class="mb-0">{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="POST" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="pdf-file" class="form-label fw-bold">File PDF <span class="text-danger">*</span></label>
+                    {{ form.pdf_file }}
+                    <small class="text-muted">Hanya file PDF yang diperbolehkan.</small>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Judul <span class="text-danger">*</span></label>
+                    {{ form.title }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Deskripsi</label>
+                    {{ form.description }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Penulis <span class="text-danger">*</span></label>
+                    {{ form.author }}
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Genre <span class="text-danger">*</span></label>
+                        {{ form.genre }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Tahun Terbit <span class="text-danger">*</span></label>
+                        {{ form.year }}
+                    </div>
+                </div>
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary py-2">
+                        <i class="bi bi-upload"></i> Upload Buku
+                    </button>
+                    <a href="{% url 'katalog' %}" class="btn btn-outline-secondary">Batal</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

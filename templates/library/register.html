@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Registrasi - E-Library{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5 col-lg-4">
+        <div class="card p-4 shadow-sm">
+            <div class="text-center mb-4">
+                <i class="bi bi-person-plus" style="font-size: 3rem; color: #1a237e;"></i>
+                <h3 class="mt-2 fw-bold" style="color: #1a237e;">Registrasi</h3>
+                <p class="text-muted">Buat akun baru</p>
+            </div>
+
+            {% if form.errors %}
+            <div class="alert alert-danger">
+                {% for error in form.non_field_errors %}
+                <p class="mb-0">{{ error }}</p>
+                {% endfor %}
+                {% for field in form %}
+                {% for error in field.errors %}
+                <p class="mb-0">{{ error }}</p>
+                {% endfor %}
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="POST" novalidate>
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="reg-email" class="form-label">Email</label>
+                    {{ form.email }}
+                </div>
+                <div class="mb-3">
+                    <label for="reg-password" class="form-label">Password</label>
+                    <div class="input-group">
+                        {{ form.password }}
+                        <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('reg-password', this)">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                    <small class="text-muted">Min 8 karakter, huruf besar, kecil, dan angka.</small>
+                </div>
+                <div class="mb-3">
+                    <label for="reg-confirm-password" class="form-label">Konfirmasi Password</label>
+                    <div class="input-group">
+                        {{ form.confirm_password }}
+                        <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('reg-confirm-password', this)">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2">
+                    <i class="bi bi-person-plus"></i> Daftar
+                </button>
+            </form>
+
+            <div class="text-center mt-3">
+                <span class="text-muted">Sudah punya akun?</span>
+                <a href="{% url 'login' %}" class="text-decoration-none fw-bold" style="color: #1a237e;">
+                    Masuk di sini
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePassword(fieldId, btn) {
+    var field = document.getElementById(fieldId);
+    var icon = btn.querySelector('i');
+    if (field.type === 'password') {
+        field.type = 'text';
+        icon.className = 'bi bi-eye-slash';
+    } else {
+        field.type = 'password';
+        icon.className = 'bi bi-eye';
+    }
+}
+</script>
+{% endblock %}

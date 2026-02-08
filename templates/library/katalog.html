@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block title %}Katalog - E-Library{% endblock %}
+
+{% block navbar %}
+{% include 'library/includes/navbar.html' %}
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h4 class="fw-bold mb-3"><i class="bi bi-grid"></i> Katalog Buku</h4>
+    </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card p-3">
+            <form method="GET" action="{% url 'katalog' %}" class="row g-2 align-items-end">
+                {% if query %}
+                <input type="hidden" name="q" value="{{ query }}">
+                {% endif %}
+                <div class="col-auto">
+                    <label class="form-label small fw-bold">Genre</label>
+                    <select name="genre" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">Semua Genre</option>
+                        {% for value, label in genre_choices %}
+                        <option value="{{ value }}" {% if genre == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <label class="form-label small fw-bold">Favorit</label>
+                    <select name="favorit" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">Semua</option>
+                        <option value="1" {% if favorit == '1' %}selected{% endif %}>Favorit Saja</option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-sm btn-primary">
+                        <i class="bi bi-funnel"></i> Filter
+                    </button>
+                    <a href="{% url 'katalog' %}" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-x-circle"></i> Reset
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% if query %}
+<div class="mb-3">
+    <span class="text-muted">Hasil pencarian untuk: <strong>"{{ query }}"</strong></span>
+</div>
+{% endif %}
+
+<!-- Book List -->
+{% if page_obj %}
+{% for book in page_obj %}
+<div class="card mb-3">
+    <div class="row g-0">
+        <div class="col-auto p-3">
+            <a href="{% url 'book_detail' pk=book.pk %}">
+                {% if book.thumbnail %}
+                <img src="{{ book.thumbnail.url }}" alt="{{ book.title }}" class="book-list-thumb">
+                {% else %}
+                <div class="book-list-thumb d-flex align-items-center justify-content-center bg-light">
+                    <i class="bi bi-book" style="font-size: 2rem; color: #1a237e;"></i>
+                </div>
+                {% endif %}
+            </a>
+        </div>
+        <div class="col">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <h5 class="card-title mb-1">
+                        <a href="{% url 'book_detail' pk=book.pk %}" class="text-decoration-none text-dark fw-bold">
+                            {{ book.title }}
+                        </a>
+                    </h5>
+                    <a href="{% url 'toggle_favorite' pk=book.pk %}?next={% url 'katalog' %}{% if query %}&q={{ query }}{% endif %}{% if genre %}&genre={{ genre }}{% endif %}{% if favorit %}&favorit={{ favorit }}{% endif %}"
+                       class="btn-favorite" title="Favorit">
+                        {% if book.pk in user_fav_ids %}
+                        <i class="bi bi-star-fill"></i>
+                        {% else %}
+                        <i class="bi bi-star"></i>
+                        {% endif %}
+                    </a>
+                </div>
+                <p class="card-text text-muted small mb-1">
+                    {{ book.author }} &middot; {{ book.get_genre_display }} &middot; {{ book.year }}
+                </p>
+                <p class="card-text">
+                    {{ book.description|truncatewords:30 }}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Pagination -->
+{% if page_obj.paginator.num_pages > 1 %}
+<nav aria-label="Page navigation" class="mt-4">
+    <ul class="pagination justify-content-center">
+        <!-- First -->
+        <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+            <a class="page-link" href="?page=1{% if query %}&q={{ query }}{% endif %}{% if genre %}&genre={{ genre }}{% endif %}{% if favorit %}&favorit={{ favorit }}{% endif %}">
+                First
+            </a>
+        </li>
+        <!-- Prev -->
+        <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number|default:1 }}{% if query %}&q={{ query }}{% endif %}{% if genre %}&genre={{ genre }}{% endif %}{% if favorit %}&favorit={{ favorit }}{% endif %}">
+                Prev
+            </a>
+        </li>
+
+        {% for num in page_obj.paginator.page_range %}
+        <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+            <a class="page-link" href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}{% if genre %}&genre={{ genre }}{% endif %}{% if favorit %}&favorit={{ favorit }}{% endif %}">
+                {{ num }}
+            </a>
+        </li>
+        {% endfor %}
+
+        <!-- Next -->
+        <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+            <a class="page-link" href="?page={{ page_obj.next_page_number|default:page_obj.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}{% if genre %}&genre={{ genre }}{% endif %}{% if favorit %}&favorit={{ favorit }}{% endif %}">
+                Next
+            </a>
+        </li>
+        <!-- Last -->
+        <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}{% if genre %}&genre={{ genre }}{% endif %}{% if favorit %}&favorit={{ favorit }}{% endif %}">
+                Last
+            </a>
+        </li>
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="text-center py-5">
+    <i class="bi bi-inbox" style="font-size: 4rem; color: #ccc;"></i>
+    <p class="text-muted mt-3">Belum ada buku. <a href="{% url 'book_upload' %}">Upload buku pertama!</a></p>
+</div>
+{% endif %}
+{% endblock %}
